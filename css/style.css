@@ -697,6 +697,17 @@ main {
   border-radius: 5px;
 }
 
+.img-upload__field-wrapper--error .text__hashtags,
+.img-upload__field-wrapper--error .text__description {
+  border: 2px solid #ff4d4d;
+}
+
+.text__error {
+  margin-bottom: 15px;
+  color: #ffffff;
+  background-color: #9c1e1e;
+}
+
 
 /**
  * Кнопка для отправки изображения
