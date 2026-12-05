@@ -1,3 +1,6 @@
+import { resetScale } from './image-scale.js';
+import { resetEffect } from './image-effect.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -71,11 +74,15 @@ function closeUploadForm() {
   document.removeEventListener('keydown', onDocumentKeydown);
   uploadForm.reset();
   uploadInput.value = '';
+  resetScale();
+  resetEffect();
   pristine.reset();
 }
 
 const onUploadInputChange = () => {
   if (uploadInput.files.length > 0) {
+    resetScale();
+    resetEffect();
     uploadOverlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     document.addEventListener('keydown', onDocumentKeydown);

@@ -553,6 +553,14 @@ main {
   display: none;
 }
 
+.effect-level__slider {
+  margin: 8px 20px;
+}
+
+.effect-level__slider .noUi-connect {
+  background-color: #ffe753;
+}
+
 
 /**
  * Блок с эффектами, которые можно применить к изображению
