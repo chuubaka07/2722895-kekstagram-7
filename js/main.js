@@ -10,7 +10,7 @@ const loadGallery = async () => {
   try {
     const photos = await getPhotos();
     renderThumbnails(photos);
-    initFilters(photos);
+    initFilters(photos, renderThumbnails);
   } catch (error) {
     loadError.classList.remove('hidden');
   }
