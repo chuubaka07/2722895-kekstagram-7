@@ -107,6 +107,8 @@ const onUploadInputChange = async () => {
   }
 
   fileError.textContent = '';
+  resetScale();
+  resetEffect();
   try {
     await loadPreview(file);
   } catch (error) {
@@ -120,8 +122,6 @@ const onUploadInputChange = async () => {
   if (uploadInput.files[0] !== file) {
     return;
   }
-  resetScale();
-  resetEffect();
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);

@@ -3,16 +3,17 @@ import { renderThumbnails } from './thumbnails.js';
 import { initFilters } from './filters.js';
 import './form.js';
 
-const loadError = document.querySelector('.data-error');
+const pictures = document.querySelector('.pictures');
+const loadError = document.querySelector('#data-error').content.querySelector('.data-error').cloneNode(true);
 
 const loadGallery = async () => {
-  loadError.classList.add('hidden');
+  loadError.remove();
   try {
     const photos = await getPhotos();
     renderThumbnails(photos);
     initFilters(photos, renderThumbnails);
   } catch (error) {
-    loadError.classList.remove('hidden');
+    pictures.before(loadError);
   }
 };
 
