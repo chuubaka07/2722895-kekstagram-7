@@ -1,16 +1,24 @@
+import { sendPhoto } from './api.js';
+import { showMessage } from './message.js';
 import { resetScale } from './image-scale.js';
 import { resetEffect } from './image-effect.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
-const closeButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
+const preview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultPreview = preview.src;
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
-const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+const HASHTAG_PATTERN = /^#[\p{L}\p{Nd}]{1,19}$/u;
+
+let uploadController = null;
+let previewUrl = null;
 
 const pristine = new window.Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -64,39 +72,81 @@ const onTextFieldKeydown = (event) => {
 
 const onDocumentKeydown = (event) => {
   if (event.key === 'Escape') {
-    closeUploadForm();
+    uploadForm.reset();
   }
 };
 
-function closeUploadForm() {
+const onUploadFormReset = () => {
+  if (uploadController) {
+    uploadController.abort();
+    uploadController = null;
+  }
+  submitButton.disabled = false;
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
-  uploadForm.reset();
-  uploadInput.value = '';
+  preview.src = defaultPreview;
+  effectPreviews.forEach((element) => {
+    element.style.backgroundImage = '';
+  });
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
   resetScale();
   resetEffect();
   pristine.reset();
-}
-
-const onUploadInputChange = () => {
-  if (uploadInput.files.length > 0) {
-    resetScale();
-    resetEffect();
-    uploadOverlay.classList.remove('hidden');
-    document.body.classList.add('modal-open');
-    document.addEventListener('keydown', onDocumentKeydown);
-  }
 };
 
-const onUploadFormSubmit = (event) => {
-  if (!pristine.validate()) {
-    event.preventDefault();
+const onUploadInputChange = () => {
+  const [file] = uploadInput.files;
+  if (!file) {
+    return;
+  }
+
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  effectPreviews.forEach((element) => {
+    element.style.backgroundImage = `url("${previewUrl}")`;
+  });
+  resetScale();
+  resetEffect();
+  uploadOverlay.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+};
+
+const onUploadFormSubmit = async (event) => {
+  event.preventDefault();
+  if (uploadController || !pristine.validate()) {
+    return;
+  }
+
+  uploadController = new AbortController();
+  const { signal } = uploadController;
+  submitButton.disabled = true;
+  try {
+    await sendPhoto(new FormData(uploadForm), signal);
+  } catch (error) {
+    if (!signal.aborted) {
+      showMessage('error');
+    }
+    return;
+  } finally {
+    if (!signal.aborted) {
+      uploadController = null;
+      submitButton.disabled = false;
+    }
+  }
+
+  if (!signal.aborted) {
+    uploadForm.reset();
+    showMessage('success');
   }
 };
 
 uploadInput.addEventListener('change', onUploadInputChange);
-closeButton.addEventListener('click', closeUploadForm);
+uploadForm.addEventListener('reset', onUploadFormReset);
 hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
 descriptionInput.addEventListener('keydown', onTextFieldKeydown);
 uploadForm.addEventListener('submit', onUploadFormSubmit);

@@ -23,6 +23,11 @@
       </form>
     </section>
 
+    <div class="data-error container hidden" role="alert">
+      Не удалось загрузить фотографии.
+      <button type="button" class="data-error__retry">Попробовать снова</button>
+    </div>
+
     <!-- Контейнер для изображений от других пользователей -->
     <section class="pictures  container">
       <h2 class="pictures__title  visually-hidden">Фотографии других пользователей</h2>
@@ -63,7 +68,7 @@
                   </fieldset>
 
                   <!-- Кнопка для закрытия формы редактирования изображения -->
-                  <button type="button" class="img-upload__cancel  cancel" id="upload-cancel">Закрыть</button>
+                  <button type="reset" class="img-upload__cancel  cancel" id="upload-cancel">Закрыть</button>
                 </div>
 
                 <!-- Наложение эффекта на изображение -->
@@ -213,7 +218,7 @@
     <section class="error">
       <div class="error__inner">
         <h2 class="error__title">Ошибка загрузки файла</h2>
-        <button type="button" class="error__button">Загрузить другой файл</button>
+        <button type="button" class="error__button">Вернуться к форме</button>
       </div>
     </section>
   </template>
