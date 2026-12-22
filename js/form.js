@@ -1,5 +1,6 @@
 import { sendPhoto } from './api.js';
 import { showMessage } from './message.js';
+import { loadPreview, resetPreview } from './image-preview.js';
 import { resetScale } from './image-scale.js';
 import { resetEffect } from './image-effect.js';
 
@@ -7,9 +8,7 @@ const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
-const preview = uploadForm.querySelector('.img-upload__preview img');
-const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
-const defaultPreview = preview.src;
+const fileError = uploadForm.querySelector('.img-upload__file-error');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
@@ -18,7 +17,6 @@ const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[\p{L}\p{Nd}]{1,19}$/u;
 
 let uploadController = null;
-let previewUrl = null;
 
 const pristine = new window.Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -85,30 +83,43 @@ const onUploadFormReset = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
-  preview.src = defaultPreview;
-  effectPreviews.forEach((element) => {
-    element.style.backgroundImage = '';
-  });
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
-  }
+  fileError.textContent = '';
+  resetPreview();
   resetScale();
   resetEffect();
   pristine.reset();
 };
 
-const onUploadInputChange = () => {
+const onUploadInputChange = async () => {
   const [file] = uploadInput.files;
   if (!file) {
+    uploadForm.reset();
     return;
   }
 
-  previewUrl = URL.createObjectURL(file);
-  preview.src = previewUrl;
-  effectPreviews.forEach((element) => {
-    element.style.backgroundImage = `url("${previewUrl}")`;
-  });
+  const isSupported = file.type
+    ? uploadInput.accept.split(',').includes(file.type)
+    : /\.(jpe?g|png)$/i.test(file.name);
+  if (!isSupported) {
+    uploadForm.reset();
+    fileError.textContent = 'Выберите фотографию в формате JPEG или PNG.';
+    return;
+  }
+
+  fileError.textContent = '';
+  try {
+    await loadPreview(file);
+  } catch (error) {
+    if (uploadInput.files[0] === file) {
+      uploadForm.reset();
+      fileError.textContent = 'Не удалось открыть фотографию. Выберите другой файл.';
+    }
+    return;
+  }
+
+  if (uploadInput.files[0] !== file) {
+    return;
+  }
   resetScale();
   resetEffect();
   uploadOverlay.classList.remove('hidden');
