@@ -2,6 +2,7 @@ const effectLevel = document.querySelector('.img-upload__effect-level');
 const effectSlider = effectLevel.querySelector('.effect-level__slider');
 const effectValue = effectLevel.querySelector('.effect-level__value');
 const effectInputs = document.querySelectorAll('.effects__radio');
+const originalEffect = document.querySelector('#effect-none');
 const previewImage = document.querySelector('.img-upload__preview img');
 
 const EFFECTS = {
@@ -57,7 +58,10 @@ effectInputs.forEach((effectInput) => {
   effectInput.addEventListener('change', () => setEffect(effectInput.value));
 });
 
-const resetEffect = () => setEffect('none');
+const resetEffect = () => {
+  originalEffect.checked = true;
+  setEffect(originalEffect.value);
+};
 resetEffect();
 
 export { resetEffect };

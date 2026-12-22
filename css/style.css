@@ -385,6 +385,18 @@ main {
   outline: auto 5px highlight;
 }
 
+.img-upload__file-error:not(:empty) {
+  position: absolute;
+  top: 390px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  margin: 0;
+  padding: 12px;
+  background-color: #9c1e1e;
+  border-radius: 5px;
+}
+
 
 /* Окно для редактирования изображения
    ========================================================================== */
@@ -639,7 +651,7 @@ main {
   background-image: url("../img/upload-default-image.jpg");
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 100% auto;
+  background-size: cover;
 
   border: solid 5px transparent;
   border-radius: 5px;
