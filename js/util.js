@@ -18,10 +18,21 @@ export const createUniqueRandomIntegerGenerator = (min, max) => {
     const randomIndex = getRandomInteger(0, availableNumbers.length - 1);
     const number = availableNumbers[randomIndex];
 
-    availableNumbers.splice(randomIndex, 1);
+    // Заменяем выбранный номер последним, чтобы не сдвигать весь массив.
+    availableNumbers[randomIndex] = availableNumbers[availableNumbers.length - 1];
+    availableNumbers.pop();
 
     return number;
   };
 
   return getUniqueNumber;
+};
+
+export const debounce = (callback, delay) => {
+  let timeoutId;
+
+  return (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback(...args), delay);
+  };
 };

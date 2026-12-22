@@ -1,9 +1,9 @@
-import { createUniqueRandomIntegerGenerator } from './util.js';
-import { renderThumbnails } from './thumbnails.js';
+import { createUniqueRandomIntegerGenerator, debounce } from './util.js';
 
 const RANDOM_COUNT = 10;
 const RENDER_DELAY = 500;
 const filters = document.querySelector('.img-filters');
+const buttons = filters.querySelectorAll('.img-filters__button');
 
 const getRandomPhotos = (photos) => {
   const getIndex = createUniqueRandomIntegerGenerator(0, photos.length - 1);
@@ -22,20 +22,28 @@ const filterPhotos = (photos, filterId) => {
   }
 };
 
-const initFilters = (photos) => {
-  let timeoutId;
-  filters.classList.remove('img-filters--inactive');
-  filters.addEventListener('click', (event) => {
-    const button = event.target.closest('.img-filters__button');
-    if (!button) {
-      return;
-    }
-
-    filters.querySelector('.img-filters__button--active').classList.remove('img-filters__button--active');
-    button.classList.add('img-filters__button--active');
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => renderThumbnails(filterPhotos(photos, button.id)), RENDER_DELAY);
+const setActiveFilter = (selectedButton) => {
+  buttons.forEach((button) => {
+    const isActive = button === selectedButton;
+    button.classList.toggle('img-filters__button--active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
   });
+};
+
+const initFilters = (photos, onChange) => {
+  const applyFilter = debounce((filterId) => {
+    onChange(filterPhotos(photos, filterId));
+  }, RENDER_DELAY);
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setActiveFilter(button);
+      applyFilter(button.id);
+    });
+  });
+
+  setActiveFilter(filters.querySelector('#filter-default'));
+  filters.classList.remove('img-filters--inactive');
 };
 
 export { initFilters };
